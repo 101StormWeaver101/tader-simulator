@@ -1,0 +1,1880 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>PulseTrader — Fast-Paced Live Market Trading Simulator Game</title>
+  <meta name="description" content="Play PulseTrader, a fast-paced dark-mode HTML5 stock & crypto trading simulator. React to live breaking news, trade volatile assets on real-time charts, unlock milestones, and turn $1,000 into a million-dollar portfolio." />
+  <meta name="theme-color" content="#0b0f17" />
+  <meta property="og:title" content="PulseTrader — Live Market Trading Simulator" />
+  <meta property="og:description" content="Turn $1,000 into $1,000,000 in this fast-paced HTML5 trading game with live charts, breaking news shocks, and synthesized audio." />
+  <meta property="og:type" content="website" />
+
+  <style>
+    :root {
+      --bg-main: #090d16;
+      --bg-panel: #111827;
+      --bg-card: #131c2e;
+      --bg-elevated: #1b263b;
+      --border: #23314c;
+      --border-light: #314468;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --green: #00e676;
+      --green-dim: rgba(0, 230, 118, 0.14);
+      --green-border: rgba(0, 230, 118, 0.4);
+      --red: #ff3b5c;
+      --red-dim: rgba(255, 59, 92, 0.14);
+      --red-border: rgba(255, 59, 92, 0.4);
+      --gold: #f59e0b;
+      --gold-dim: rgba(245, 158, 11, 0.15);
+      --cyan: #38bdf8;
+      --cyan-dim: rgba(56, 189, 248, 0.14);
+      --radius: 14px;
+      --radius-sm: 9px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      background: var(--bg-main);
+      color: var(--text-primary);
+      font-family: var(--sans);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    body {
+      background-image:
+        radial-gradient(circle at 15% 0%, rgba(56, 189, 248, 0.07), transparent 40%),
+        radial-gradient(circle at 85% 0%, rgba(0, 230, 118, 0.06), transparent 38%);
+      padding-bottom: 36px;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .mono {
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .app {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* ---------- HEADER / DASHBOARD BAR ---------- */
+    .topbar {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #00e676, #0ea5e9);
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 18px;
+      color: #06131f;
+      box-shadow: 0 0 18px rgba(0, 230, 118, 0.3);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+
+    .brand-sub {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .stats-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      justify-content: center;
+    }
+
+    .stat-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 7px 12px;
+      min-width: 122px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .stat-box.primary {
+      border-color: rgba(56, 189, 248, 0.35);
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0.08), var(--bg-card));
+    }
+
+    .stat-label {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .stat-val {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .stat-sub {
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+
+    .controls-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill-group {
+      display: inline-flex;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .pill-btn {
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      transition: all 0.15s ease;
+    }
+
+    .pill-btn:hover {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .pill-btn.active {
+      background: var(--cyan);
+      color: #06131f;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.35);
+    }
+
+    .pill-btn.active.paused {
+      background: var(--gold);
+      color: #1c1200;
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.35);
+    }
+
+    .icon-btn {
+      height: 34px;
+      padding: 0 11px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-size: 0.82rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--border-light);
+      color: var(--text-primary);
+    }
+
+    .icon-btn.danger:hover {
+      border-color: var(--red-border);
+      color: var(--red);
+      background: var(--red-dim);
+    }
+
+    /* ---------- NEWS TICKER ---------- */
+    .news-banner {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .news-banner.bullish {
+      border-color: var(--green-border);
+      box-shadow: 0 0 22px rgba(0, 230, 118, 0.12);
+    }
+
+    .news-banner.bearish {
+      border-color: var(--red-border);
+      box-shadow: 0 0 22px rgba(255, 59, 92, 0.12);
+    }
+
+    .news-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--red-dim);
+      border: 1px solid var(--red-border);
+      color: #ff6b81;
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 4px 9px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--red);
+      animation: pulse-dot 1.2s infinite;
+    }
+
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.75); }
+    }
+
+    .news-content {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .news-headline {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.3;
+    }
+
+    .news-impact-tag {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      letter-spacing: 0.04em;
+      flex-shrink: 0;
+    }
+
+    .news-impact-tag.bull {
+      background: var(--green-dim);
+      color: var(--green);
+      border: 1px solid var(--green-border);
+    }
+
+    .news-impact-tag.bear {
+      background: var(--red-dim);
+      color: var(--red);
+      border: 1px solid var(--red-border);
+    }
+
+    .news-impact-tag.neutral {
+      background: var(--cyan-dim);
+      color: var(--cyan);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    @keyframes newsFlash {
+      0% { background: rgba(245, 158, 11, 0.22); }
+      100% { background: var(--bg-panel); }
+    }
+
+    .news-flash {
+      animation: newsFlash 0.75s ease-out;
+    }
+
+    /* ---------- MILESTONES STRIP ---------- */
+    .milestones-bar {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 9px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .milestone-list {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      transition: all 0.25s ease;
+    }
+
+    .badge.unlocked {
+      background: var(--gold-dim);
+      border-color: rgba(245, 158, 11, 0.55);
+      color: #fcd34d;
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.18);
+    }
+
+    .progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 190px;
+      max-width: 340px;
+    }
+
+    .progress-label {
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--cyan), var(--green));
+      transition: width 0.35s ease;
+    }
+
+    /* ---------- ASSET CARDS GRID ---------- */
+    .market-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 14px;
+    }
+
+    .asset-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      position: relative;
+      transition: border-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+      overflow: hidden;
+    }
+
+    .asset-card.news-up {
+      border-color: var(--green-border);
+      box-shadow: 0 0 24px rgba(0, 230, 118, 0.12);
+    }
+
+    .asset-card.news-down {
+      border-color: var(--red-border);
+      box-shadow: 0 0 24px rgba(255, 59, 92, 0.12);
+    }
+
+    @keyframes flashGreen {
+      0% { box-shadow: inset 0 0 0 2px var(--green), 0 0 28px rgba(0, 230, 118, 0.35); }
+      100% { box-shadow: inset 0 0 0 0 transparent, 0 0 0 transparent; }
+    }
+
+    @keyframes flashRed {
+      0% { box-shadow: inset 0 0 0 2px var(--red), 0 0 28px rgba(255, 59, 92, 0.35); }
+      100% { box-shadow: inset 0 0 0 0 transparent, 0 0 0 transparent; }
+    }
+
+    .flash-buy {
+      animation: flashGreen 0.45s ease-out;
+    }
+
+    .flash-sell {
+      animation: flashRed 0.45s ease-out;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .asset-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .asset-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-size: 1.15rem;
+      font-weight: 800;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      flex-shrink: 0;
+    }
+
+    .asset-name-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .asset-name {
+      font-weight: 800;
+      font-size: 1rem;
+      letter-spacing: -0.01em;
+    }
+
+    .asset-ticker {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      background: var(--bg-elevated);
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+
+    .asset-sector {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .signal-tag {
+      font-size: 0.65rem;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      display: none;
+    }
+
+    .signal-tag.up {
+      display: inline-block;
+      background: var(--green-dim);
+      color: var(--green);
+    }
+
+    .signal-tag.down {
+      display: inline-block;
+      background: var(--red-dim);
+      color: var(--red);
+    }
+
+    .price-block {
+      text-align: right;
+    }
+
+    .live-price {
+      font-size: 1.24rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      transition: color 0.15s ease;
+    }
+
+    .price-change {
+      font-size: 0.76rem;
+      font-weight: 700;
+      margin-top: 1px;
+    }
+
+    .up { color: var(--green); }
+    .down { color: var(--red); }
+    .flat { color: var(--text-secondary); }
+
+    /* ---------- CHART ---------- */
+    .chart-wrap {
+      width: 100%;
+      height: 112px;
+      background: #0c1220;
+      border: 1px solid rgba(35, 49, 76, 0.75);
+      border-radius: 10px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .chart-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* ---------- POSITION STRIP ---------- */
+    .position-strip {
+      background: rgba(9, 13, 22, 0.55);
+      border: 1px solid rgba(35, 49, 76, 0.7);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px 10px;
+      font-size: 0.76rem;
+      min-height: 46px;
+      align-items: center;
+    }
+
+    .pos-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pos-k {
+      color: var(--text-muted);
+    }
+
+    .pos-v {
+      font-weight: 700;
+    }
+
+    /* ---------- AMOUNT TOGGLES & TRADE BUTTONS ---------- */
+    .trade-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .pct-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .pct-btn {
+      padding: 5px 0;
+      border-radius: 7px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      transition: all 0.14s ease;
+    }
+
+    .pct-btn:hover {
+      color: var(--text-primary);
+      border-color: var(--border-light);
+    }
+
+    .pct-btn.active {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    .action-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .trade-btn {
+      min-height: 48px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-weight: 800;
+      transition: transform 0.08s ease, filter 0.15s ease, opacity 0.15s ease;
+      position: relative;
+    }
+
+    .trade-btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .trade-btn:disabled {
+      opacity: 0.36;
+      cursor: not-allowed;
+      filter: grayscale(0.4);
+    }
+
+    .btn-buy {
+      background: linear-gradient(180deg, #00e676, #00b85c);
+      color: #031f11;
+      box-shadow: 0 4px 14px rgba(0, 230, 118, 0.22);
+    }
+
+    .btn-buy:hover:not(:disabled) {
+      filter: brightness(1.08);
+    }
+
+    .btn-sell {
+      background: linear-gradient(180deg, #ff4766, #d92646);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(255, 59, 92, 0.22);
+    }
+
+    .btn-sell:hover:not(:disabled) {
+      filter: brightness(1.08);
+    }
+
+    .btn-main-txt {
+      font-size: 0.85rem;
+      letter-spacing: 0.03em;
+    }
+
+    .btn-sub-txt {
+      font-size: 0.69rem;
+      font-weight: 700;
+      opacity: 0.92;
+      white-space: nowrap;
+    }
+
+    /* ---------- TOAST NOTIFICATIONS ---------- */
+    .toast-stack {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+      max-width: 320px;
+    }
+
+    .toast {
+      background: rgba(17, 24, 39, 0.96);
+      border: 1px solid var(--border-light);
+      color: var(--text-primary);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.83rem;
+      font-weight: 700;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      animation: toastIn 0.22s ease-out forwards;
+      backdrop-filter: blur(8px);
+    }
+
+    .toast.profit {
+      border-color: var(--green-border);
+      color: var(--green);
+    }
+
+    .toast.loss {
+      border-color: var(--red-border);
+      color: #ff6b81;
+    }
+
+    .toast.milestone {
+      border-color: rgba(245, 158, 11, 0.7);
+      background: linear-gradient(135deg, rgba(45, 30, 5, 0.96), rgba(17, 24, 39, 0.96));
+      color: #fcd34d;
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(12px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* ---------- FOOTER HINT ---------- */
+    .footer-note {
+      text-align: center;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      padding-top: 4px;
+    }
+
+    /* ---------- MOBILE RESPONSIVENESS ---------- */
+    @media (max-width: 720px) {
+      .app {
+        padding: 10px;
+        gap: 10px;
+      }
+
+      .topbar {
+        padding: 10px 12px;
+      }
+
+      .stats-bar {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+      }
+
+      .stat-box {
+        min-width: 0;
+        padding: 7px 10px;
+      }
+
+      .stat-val {
+        font-size: 0.96rem;
+      }
+
+      .controls-bar {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .market-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .toast-stack {
+        left: 12px;
+        right: 12px;
+        bottom: 12px;
+        max-width: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- TOP TRADING DASHBOARD HEADER -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">⚡</div>
+        <div>
+          <div class="brand-title">PulseTrader</div>
+          <div class="brand-sub">Live Market Simulator</div>
+        </div>
+      </div>
+
+      <div class="stats-bar">
+        <div class="stat-box primary">
+          <div class="stat-label">
+            <span>Net Worth</span>
+            <span id="total-return" class="stat-sub mono flat">+0.0%</span>
+          </div>
+          <div id="net-worth" class="stat-val mono">$1,000.00</div>
+        </div>
+
+        <div class="stat-box">
+          <div class="stat-label"><span>Cash Available</span></div>
+          <div id="cash-val" class="stat-val mono">$1,000.00</div>
+        </div>
+
+        <div class="stat-box">
+          <div class="stat-label"><span>Invested</span></div>
+          <div id="invested-val" class="stat-val mono">$0.00</div>
+        </div>
+
+        <div class="stat-box">
+          <div class="stat-label"><span>🏆 High Score</span></div>
+          <div id="high-score" class="stat-val mono" style="color: var(--gold);">$1,000.00</div>
+        </div>
+      </div>
+
+      <div class="controls-bar">
+        <div class="pill-group" role="group" aria-label="Simulation speed">
+          <button class="pill-btn" data-speed="0" id="speed-0" title="Pause Market">⏸ Pause</button>
+          <button class="pill-btn active" data-speed="1" id="speed-1" title="Normal Speed (1s)">1x</button>
+          <button class="pill-btn" data-speed="2" id="speed-2" title="Fast Speed (0.5s)">2x</button>
+        </div>
+
+        <button class="icon-btn" id="sound-btn" title="Toggle Audio">🔊 Sound</button>
+        <button class="icon-btn danger" id="reset-btn" title="Restart Portfolio">↺ Reset</button>
+      </div>
+    </header>
+
+    <!-- BREAKING NEWS TICKER -->
+    <section class="news-banner" id="news-banner" aria-live="polite">
+      <div class="news-badge">
+        <span class="live-dot"></span>
+        <span>Breaking</span>
+      </div>
+      <div class="news-content">
+        <div class="news-headline" id="news-headline">Markets open! React fast to breaking news shocks to grow your $1,000 stake.</div>
+        <span class="news-impact-tag neutral" id="news-tag">MARKET OPEN</span>
+      </div>
+    </section>
+
+    <!-- MILESTONES & PROGRESS -->
+    <section class="milestones-bar">
+      <div class="milestone-list" id="milestone-list"></div>
+      <div class="progress-wrap">
+        <span class="progress-label mono" id="next-goal-label">Next: $5K</span>
+        <div class="progress-track">
+          <div class="progress-fill" id="next-goal-fill"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LIVE ASSETS TRADING GRID -->
+    <main class="market-grid" id="market-grid"></main>
+
+    <footer class="footer-note">
+      Tip: Watch for Breaking News — momentum waves last several ticks! Dashed gold line on charts marks your Average Buy Price.
+    </footer>
+  </div>
+
+  <!-- FLOATING TOAST STACK -->
+  <div class="toast-stack" id="toast-stack"></div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      /* ==========================================================
+         1. SYNTHESIZED WEB AUDIO ENGINE (ZERO DEPENDENCIES)
+         ========================================================== */
+      const SoundFX = (() => {
+        let ctx = null;
+        let muted = false;
+
+        function ensureCtx() {
+          if (muted) return null;
+          if (!ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) ctx = new AudioCtx();
+          }
+          if (ctx && ctx.state === "suspended") {
+            ctx.resume().catch(() => {});
+          }
+          return ctx;
+        }
+
+        function tone(freq, duration, type = "sine", vol = 0.12, delay = 0, endFreq = null) {
+          const c = ensureCtx();
+          if (!c) return;
+          const now = c.currentTime + delay;
+          const osc = c.createOscillator();
+          const gain = c.createGain();
+
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          if (endFreq !== null) {
+            osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + duration);
+          }
+
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(vol, now + 0.012);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+          osc.connect(gain);
+          gain.connect(c.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.02);
+        }
+
+        return {
+          isMuted: () => muted,
+          toggleMute() {
+            muted = !muted;
+            if (!muted) this.click();
+            return muted;
+          },
+          click() {
+            tone(640, 0.045, "triangle", 0.06, 0, 520);
+          },
+          buy() {
+            tone(440, 0.08, "triangle", 0.11, 0, 660);
+            tone(660, 0.09, "sine", 0.09, 0.055, 880);
+          },
+          sellProfit() {
+            tone(523.25, 0.09, "sine", 0.11, 0);
+            tone(659.25, 0.1, "sine", 0.11, 0.06);
+            tone(783.99, 0.16, "triangle", 0.12, 0.12);
+          },
+          sellLoss() {
+            tone(310, 0.1, "sawtooth", 0.06, 0, 220);
+            tone(220, 0.14, "triangle", 0.08, 0.07, 155);
+          },
+          news(isBullish) {
+            if (isBullish) {
+              tone(740, 0.08, "square", 0.045, 0);
+              tone(987.77, 0.12, "square", 0.045, 0.09);
+            } else {
+              tone(587.33, 0.08, "square", 0.045, 0);
+              tone(415.3, 0.13, "square", 0.045, 0.09);
+            }
+          },
+          milestone() {
+            const notes = [523.25, 659.25, 783.99, 1046.5];
+            notes.forEach((n, i) => tone(n, 0.22, "triangle", 0.13, i * 0.08));
+          }
+        };
+      })();
+
+      /* ==========================================================
+         2. GAME CONFIGURATION & NEWS DECK
+         ========================================================== */
+      const STARTING_CASH = 1000;
+      const HISTORY_LEN = 45;
+      const STORAGE_KEY_HIGH = "pulsetrader_highscore_v1";
+
+      const MILESTONES = [
+        { id: "m5k",   amount: 5000,    label: "$5K",   title: "Spark Trader",  icon: "⚡" },
+        { id: "m25k",  amount: 25000,   label: "$25K",  title: "Day Trader",    icon: "🔥" },
+        { id: "m100k", amount: 100000,  label: "$100K", title: "Market Shark",  icon: "🦈" },
+        { id: "m1m",   amount: 1000000, label: "$1M",   title: "Millionaire",   icon: "👑" }
+      ];
+
+      const ASSET_DEFS = [
+        {
+          id: "novatech",
+          name: "NovaTech",
+          ticker: "NVTC",
+          sector: "Next-Gen Hardware",
+          icon: "💻",
+          iconBg: "rgba(56, 189, 248, 0.16)",
+          basePrice: 120,
+          volatility: 0.032,
+          drift: 0.0012
+        },
+        {
+          id: "apexcoin",
+          name: "ApexCoin",
+          ticker: "APX",
+          sector: "Hyper-Volatile Crypto",
+          icon: "🪙",
+          iconBg: "rgba(168, 85, 247, 0.18)",
+          basePrice: 45,
+          volatility: 0.064,
+          drift: 0.0018
+        },
+        {
+          id: "orbitai",
+          name: "OrbitAI",
+          ticker: "ORBI",
+          sector: "Autonomous AI",
+          icon: "🛰️",
+          iconBg: "rgba(0, 230, 118, 0.15)",
+          basePrice: 210,
+          volatility: 0.044,
+          drift: 0.0016
+        },
+        {
+          id: "solarx",
+          name: "SolarX",
+          ticker: "SLRX",
+          sector: "Clean Energy Grid",
+          icon: "☀️",
+          iconBg: "rgba(245, 158, 11, 0.17)",
+          basePrice: 68,
+          volatility: 0.038,
+          drift: 0.0012
+        },
+        {
+          id: "gold",
+          name: "Gold",
+          ticker: "XAU",
+          sector: "Safe-Haven Metal",
+          icon: "🏅",
+          iconBg: "rgba(234, 179, 8, 0.2)",
+          basePrice: 185,
+          volatility: 0.015,
+          drift: 0.0007
+        }
+      ];
+
+      // News items apply an immediate shock + multi-tick momentum wave so players can react!
+      const NEWS_EVENTS = [
+        // OrbitAI
+        { asset: "orbitai", text: "OrbitAI reveals quantum neural chip — skyrockets!", impulse: 0.085, wave: 0.048, ticks: 5 },
+        { asset: "orbitai", text: "OrbitAI signs $30B government cloud contract — bulls pile in!", impulse: 0.065, wave: 0.038, ticks: 5 },
+        { asset: "orbitai", text: "OrbitAI demo hallucinates live on stage — shares tumble!", impulse: -0.075, wave: -0.042, ticks: 5 },
+        { asset: "orbitai", text: "Regulators pause OrbitAI rollout pending audit — dips hard!", impulse: -0.06, wave: -0.036, ticks: 4 },
+
+        // ApexCoin
+        { asset: "apexcoin", text: "ApexCoin approved for global instant payments — going parabolic!", impulse: 0.12, wave: 0.068, ticks: 5 },
+        { asset: "apexcoin", text: "Billionaire tweets ApexCoin rocket emoji — retail frenzy!", impulse: 0.095, wave: 0.055, ticks: 4 },
+        { asset: "apexcoin", text: "ApexCoin smart-contract glitch — dips hard!", impulse: -0.11, wave: -0.062, ticks: 5 },
+        { asset: "apexcoin", text: "Mega-whale dumps 4M ApexCoin on open market — panic selling!", impulse: -0.095, wave: -0.052, ticks: 5 },
+
+        // NovaTech
+        { asset: "novatech", text: "NovaTech crushes quarterly earnings by 42% — surging!", impulse: 0.065, wave: 0.038, ticks: 5 },
+        { asset: "novatech", text: "NovaTech unveils holographic AR glasses — pre-orders sell out!", impulse: 0.072, wave: 0.04, ticks: 5 },
+        { asset: "novatech", text: "NovaTech supply-chain halt hits flagship factory — sliding!", impulse: -0.062, wave: -0.035, ticks: 5 },
+        { asset: "novatech", text: "NovaTech CEO unexpectedly steps down — traders spooked!", impulse: -0.07, wave: -0.038, ticks: 4 },
+
+        // SolarX
+        { asset: "solarx", text: "SolarX breakthrough doubles battery density — soaring!", impulse: 0.075, wave: 0.044, ticks: 5 },
+        { asset: "solarx", text: "Global clean-energy subsidy bill passes — SolarX rallies!", impulse: 0.06, wave: 0.035, ticks: 5 },
+        { asset: "solarx", text: "SolarX recalls 200K power packs — sharp sell-off!", impulse: -0.075, wave: -0.042, ticks: 5 },
+        { asset: "solarx", text: "Raw lithium prices spike — SolarX margins squeezed!", impulse: -0.055, wave: -0.032, ticks: 4 },
+
+        // Gold
+        { asset: "gold", text: "Inflation data comes in hot — investors flood into Gold!", impulse: 0.04, wave: 0.024, ticks: 5 },
+        { asset: "gold", text: "Central banks boost Gold reserves — steady breakout!", impulse: 0.032, wave: 0.02, ticks: 5 },
+        { asset: "gold", text: "Massive new Gold vein discovered — prices pull back!", impulse: -0.038, wave: -0.022, ticks: 4 },
+
+        // Macro / Market-wide
+        { asset: "ALL_UP", text: "Surprise interest rate cut — entire market erupts green!", impulse: 0.05, wave: 0.03, ticks: 5 },
+        { asset: "FLIGHT_TO_GOLD", text: "Global flash crash hits tech & crypto — traders flee to Gold!", impulse: -0.065, wave: -0.034, ticks: 4 }
+      ];
+
+      /* ==========================================================
+         3. STATE MANAGEMENT
+         ========================================================== */
+      let state = {
+        cash: STARTING_CASH,
+        highScore: loadHighScore(),
+        speed: 1, // 0 = paused, 1 = 1x (1000ms), 2 = 2x (500ms)
+        tickCount: 0,
+        nextNewsIn: 5,
+        unlockedMilestones: new Set(),
+        assets: []
+      };
+
+      let loopTimer = null;
+      const domRefs = {};
+
+      function loadHighScore() {
+        try {
+          const saved = parseFloat(localStorage.getItem(STORAGE_KEY_HIGH));
+          return Number.isFinite(saved) && saved >= STARTING_CASH ? saved : STARTING_CASH;
+        } catch {
+          return STARTING_CASH;
+        }
+      }
+
+      function saveHighScore(val) {
+        try {
+          localStorage.setItem(STORAGE_KEY_HIGH, String(val.toFixed(2)));
+        } catch {
+          // Ignore storage restrictions
+        }
+      }
+
+      function createInitialAssets() {
+        return ASSET_DEFS.map(def => {
+          // Pre-seed realistic price history so charts look alive immediately
+          const history = [];
+          let p = def.basePrice * (0.94 + Math.random() * 0.12);
+          for (let i = 0; i < 32; i++) {
+            const step = (Math.random() * 2 - 1) * def.volatility * 0.65;
+            p = Math.max(2, p * (1 + step));
+            history.push(p);
+          }
+          return {
+            ...def,
+            price: p,
+            prevPrice: history[history.length - 2],
+            history,
+            shares: 0,
+            avgPrice: 0,
+            selectedPct: 0.5, // Default 50%
+            waveForce: 0,
+            waveTicks: 0
+          };
+        });
+      }
+
+      /* ==========================================================
+         4. FORMATTING HELPERS
+         ========================================================== */
+      function fmtMoney(n) {
+        const abs = Math.abs(n);
+        const sign = n < 0 ? "-" : "";
+        if (abs >= 1e9) return `${sign}$${(abs / 1e9).toFixed(2)}B`;
+        if (abs >= 1e6) return `${sign}$${(abs / 1e6).toFixed(2)}M`;
+        return `${sign}$${abs.toLocaleString("en-US", {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        })}`;
+      }
+
+      function fmtPrice(n) {
+        if (n >= 1000) {
+          return `$${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+        }
+        return `$${n.toFixed(2)}`;
+      }
+
+      function fmtShares(s) {
+        if (s === 0) return "0";
+        if (s >= 100) return s.toFixed(1);
+        if (s >= 1) return s.toFixed(2);
+        return s.toFixed(4);
+      }
+
+      function fmtPct(p) {
+        const sign = p > 0 ? "+" : "";
+        return `${sign}${p.toFixed(2)}%`;
+      }
+
+      function getPortfolioMetrics() {
+        let invested = 0;
+        for (const a of state.assets) {
+          invested += a.shares * a.price;
+        }
+        const netWorth = state.cash + invested;
+        return { invested, netWorth };
+      }
+
+      /* ==========================================================
+         5. TOAST NOTIFICATIONS
+         ========================================================== */
+      function showToast(message, type = "") {
+        const stack = document.getElementById("toast-stack");
+        const el = document.createElement("div");
+        el.className = `toast ${type}`;
+        el.textContent = message;
+        stack.appendChild(el);
+
+        setTimeout(() => {
+          el.style.transition = "opacity 0.25s ease, transform 0.25s ease";
+          el.style.opacity = "0";
+          el.style.transform = "translateY(8px)";
+          setTimeout(() => el.remove(), 260);
+        }, 2400);
+
+        while (stack.children.length > 4) {
+          stack.firstElementChild.remove();
+        }
+      }
+
+      /* ==========================================================
+         6. BUILD UI (CARDS & MILESTONES)
+         ========================================================== */
+      function buildMilestonesUI() {
+        const list = document.getElementById("milestone-list");
+        list.innerHTML = "";
+        for (const m of MILESTONES) {
+          const el = document.createElement("div");
+          el.className = "badge";
+          el.id = `badge-${m.id}`;
+          el.title = `Reach ${m.label} Net Worth — ${m.title}`;
+          el.innerHTML = `<span>${m.icon}</span><span>${m.label}</span>`;
+          list.appendChild(el);
+        }
+      }
+
+      function buildMarketGrid() {
+        const grid = document.getElementById("market-grid");
+        grid.innerHTML = "";
+
+        state.assets.forEach(asset => {
+          const card = document.createElement("article");
+          card.className = "asset-card";
+          card.id = `card-${asset.id}`;
+
+          card.innerHTML = `
+            <div class="card-header">
+              <div class="asset-meta">
+                <div class="asset-icon" style="background: ${asset.iconBg}">${asset.icon}</div>
+                <div>
+                  <div class="asset-name-row">
+                    <span class="asset-name">${asset.name}</span>
+                    <span class="asset-ticker mono">${asset.ticker}</span>
+                  </div>
+                  <div class="asset-sector">
+                    <span>${asset.sector}</span>
+                    <span class="signal-tag" id="signal-${asset.id}"></span>
+                  </div>
+                </div>
+              </div>
+              <div class="price-block">
+                <div class="live-price mono" id="price-${asset.id}">${fmtPrice(asset.price)}</div>
+                <div class="price-change mono flat" id="chg-${asset.id}">0.00%</div>
+              </div>
+            </div>
+
+            <div class="chart-wrap">
+              <canvas class="chart-canvas" id="chart-${asset.id}"></canvas>
+            </div>
+
+            <div class="position-strip mono">
+              <div class="pos-item">
+                <span class="pos-k">Owned</span>
+                <span class="pos-v" id="shares-${asset.id}">0</span>
+              </div>
+              <div class="pos-item">
+                <span class="pos-k">Avg Buy</span>
+                <span class="pos-v" id="avg-${asset.id}">—</span>
+              </div>
+              <div class="pos-item">
+                <span class="pos-k">Value</span>
+                <span class="pos-v" id="val-${asset.id}">$0.00</span>
+              </div>
+              <div class="pos-item">
+                <span class="pos-k">Live P&L</span>
+                <span class="pos-v flat" id="pnl-${asset.id}">—</span>
+              </div>
+            </div>
+
+            <div class="trade-controls">
+              <div class="pct-row" id="pct-row-${asset.id}">
+                <button class="pct-btn" data-pct="0.25">25%</button>
+                <button class="pct-btn active" data-pct="0.5">50%</button>
+                <button class="pct-btn" data-pct="1">MAX</button>
+              </div>
+              <div class="action-row">
+                <button class="trade-btn btn-buy" id="buy-${asset.id}">
+                  <span class="btn-main-txt">BUY</span>
+                  <span class="btn-sub-txt mono" id="buy-sub-${asset.id}">$500.00</span>
+                </button>
+                <button class="trade-btn btn-sell" id="sell-${asset.id}" disabled>
+                  <span class="btn-main-txt">SELL</span>
+                  <span class="btn-sub-txt mono" id="sell-sub-${asset.id}">No shares</span>
+                </button>
+              </div>
+            </div>
+          `;
+
+          grid.appendChild(card);
+
+          // Store quick DOM references
+          domRefs[asset.id] = {
+            card,
+            signal: document.getElementById(`signal-${asset.id}`),
+            price: document.getElementById(`price-${asset.id}`),
+            chg: document.getElementById(`chg-${asset.id}`),
+            canvas: document.getElementById(`chart-${asset.id}`),
+            shares: document.getElementById(`shares-${asset.id}`),
+            avg: document.getElementById(`avg-${asset.id}`),
+            val: document.getElementById(`val-${asset.id}`),
+            pnl: document.getElementById(`pnl-${asset.id}`),
+            pctRow: document.getElementById(`pct-row-${asset.id}`),
+            buyBtn: document.getElementById(`buy-${asset.id}`),
+            buySub: document.getElementById(`buy-sub-${asset.id}`),
+            sellBtn: document.getElementById(`sell-${asset.id}`),
+            sellSub: document.getElementById(`sell-sub-${asset.id}`)
+          };
+
+          // Bind % toggle buttons
+          domRefs[asset.id].pctRow.querySelectorAll(".pct-btn").forEach(btn => {
+            btn.addEventListener("click", () => {
+              SoundFX.click();
+              asset.selectedPct = parseFloat(btn.dataset.pct);
+              domRefs[asset.id].pctRow.querySelectorAll(".pct-btn").forEach(b => b.classList.remove("active"));
+              btn.classList.add("active");
+              updateAssetCardUI(asset);
+            });
+          });
+
+          // Bind Buy / Sell
+          domRefs[asset.id].buyBtn.addEventListener("click", () => executeBuy(asset));
+          domRefs[asset.id].sellBtn.addEventListener("click", () => executeSell(asset));
+        });
+      }
+
+      /* ==========================================================
+         7. TRADING ACTIONS (BUY / SELL)
+         ========================================================== */
+      function triggerCardFlash(card, cls) {
+        card.classList.remove("flash-buy", "flash-sell");
+        void card.offsetWidth; // Reflow to restart animation
+        card.classList.add(cls);
+      }
+
+      function executeBuy(asset) {
+        const pct = asset.selectedPct;
+        const spend = pct === 1 ? state.cash : state.cash * pct;
+        if (spend < 0.01) return;
+
+        const boughtShares = spend / asset.price;
+        const prevCost = asset.shares * asset.avgPrice;
+        asset.shares += boughtShares;
+        asset.avgPrice = (prevCost + spend) / asset.shares;
+        state.cash = Math.max(0, state.cash - spend);
+        if (state.cash < 0.005) state.cash = 0;
+
+        SoundFX.buy();
+        triggerCardFlash(domRefs[asset.id].card, "flash-buy");
+        showToast(`Bought ${fmtShares(boughtShares)} ${asset.ticker} @ ${fmtPrice(asset.price)}`, "profit");
+
+        updateAllUI();
+      }
+
+      function executeSell(asset) {
+        if (asset.shares <= 0) return;
+
+        const pct = asset.selectedPct;
+        const sellShares = pct === 1 ? asset.shares : asset.shares * pct;
+        const proceeds = sellShares * asset.price;
+        const costBasis = sellShares * asset.avgPrice;
+        const realized = proceeds - costBasis;
+        const realizedPct = costBasis > 0 ? (realized / costBasis) * 100 : 0;
+
+        state.cash += proceeds;
+        asset.shares = pct === 1 ? 0 : asset.shares - sellShares;
+        if (asset.shares < 1e-8) {
+          asset.shares = 0;
+          asset.avgPrice = 0;
+        }
+
+        if (realized >= 0) {
+          SoundFX.sellProfit();
+          showToast(
+            `Sold ${asset.ticker}: +${fmtMoney(realized)} (${fmtPct(realizedPct)})`,
+            "profit"
+          );
+        } else {
+          SoundFX.sellLoss();
+          showToast(
+            `Sold ${asset.ticker}: ${fmtMoney(realized)} (${fmtPct(realizedPct)})`,
+            "loss"
+          );
+        }
+
+        triggerCardFlash(domRefs[asset.id].card, "flash-sell");
+        updateAllUI();
+      }
+
+      /* ==========================================================
+         8. MARKET SIMULATION & BREAKING NEWS ENGINE
+         ========================================================== */
+      function triggerBreakingNews() {
+        const event = NEWS_EVENTS[Math.floor(Math.random() * NEWS_EVENTS.length)];
+        const banner = document.getElementById("news-banner");
+        const headlineEl = document.getElementById("news-headline");
+        const tagEl = document.getElementById("news-tag");
+
+        let isBullish = event.impulse >= 0;
+        let tagLabel = "";
+
+        if (event.asset === "ALL_UP") {
+          state.assets.forEach(a => {
+            const scale = a.id === "gold" ? 0.45 : 1;
+            a.price = Math.max(1, a.price * (1 + event.impulse * scale));
+            a.waveForce = event.wave * scale;
+            a.waveTicks = event.ticks;
+          });
+          tagLabel = "🚀 MARKET RALLY";
+          isBullish = true;
+        } else if (event.asset === "FLIGHT_TO_GOLD") {
+          state.assets.forEach(a => {
+            if (a.id === "gold") {
+              a.price = Math.max(1, a.price * 1.045);
+              a.waveForce = 0.025;
+              a.waveTicks = 5;
+            } else {
+              a.price = Math.max(1, a.price * (1 + event.impulse));
+              a.waveForce = event.wave;
+              a.waveTicks = event.ticks;
+            }
+          });
+          tagLabel = "📉 RISK-OFF / GOLD UP";
+          isBullish = false;
+        } else {
+          const target = state.assets.find(a => a.id === event.asset);
+          if (target) {
+            target.price = Math.max(1, target.price * (1 + event.impulse));
+            target.waveForce = event.wave;
+            target.waveTicks = event.ticks;
+            tagLabel = isBullish ? `🚀 ${target.ticker} BULLISH` : `📉 ${target.ticker} BEARISH`;
+          }
+        }
+
+        headlineEl.textContent = event.text;
+        tagEl.textContent = tagLabel;
+        tagEl.className = `news-impact-tag ${isBullish ? "bull" : "bear"}`;
+
+        banner.classList.remove("bullish", "bearish", "news-flash");
+        void banner.offsetWidth;
+        banner.classList.add(isBullish ? "bullish" : "bearish", "news-flash");
+
+        SoundFX.news(isBullish);
+      }
+
+      function stepMarket() {
+        state.tickCount++;
+        state.nextNewsIn--;
+
+        // Normal price random walk + active news momentum waves
+        for (const a of state.assets) {
+          a.prevPrice = a.price;
+
+          // Approximate Gaussian random (-1..1 weighted toward center)
+          const rand = ((Math.random() + Math.random() + Math.random()) / 3 - 0.5) * 2.6;
+          let changePct = a.drift + rand * a.volatility;
+
+          // Gentle rubber-banding so assets stay exciting and don't drift to $0 or infinity
+          const ratio = a.price / a.basePrice;
+          if (ratio < 0.25) changePct += 0.022;
+          else if (ratio > 6) changePct -= 0.012;
+
+          // Apply active breaking news momentum wave
+          if (a.waveTicks > 0) {
+            changePct += a.waveForce * (0.7 + Math.random() * 0.6);
+            a.waveForce *= 0.82;
+            a.waveTicks--;
+          }
+
+          a.price = Math.max(1.0, a.price * (1 + changePct));
+        }
+
+        // Fire breaking news periodically
+        if (state.nextNewsIn <= 0) {
+          triggerBreakingNews();
+          state.nextNewsIn = 7 + Math.floor(Math.random() * 7); // Every 7–13 ticks
+        }
+
+        // Push latest prices to rolling history
+        for (const a of state.assets) {
+          a.history.push(a.price);
+          if (a.history.length > HISTORY_LEN) {
+            a.history.shift();
+          }
+        }
+
+        updateAllUI();
+      }
+
+      /* ==========================================================
+         9. CRISP HiDPI CANVAS CHART RENDERER
+         ========================================================== */
+      function drawChart(asset) {
+        const canvas = domRefs[asset.id].canvas;
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) return;
+
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = rect.width;
+        const h = rect.height;
+
+        if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+          canvas.width = Math.round(w * dpr);
+          canvas.height = Math.round(h * dpr);
+        }
+
+        const ctx = canvas.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+
+        const data = asset.history;
+        if (data.length < 2) return;
+
+        let min = Infinity;
+        let max = -Infinity;
+        for (let i = 0; i < data.length; i++) {
+          if (data[i] < min) min = data[i];
+          if (data[i] > max) max = data[i];
+        }
+
+        // Include avg buy line in scale if relatively close so trader sees entry clearly
+        const hasPosition = asset.shares > 0 && asset.avgPrice > 0;
+        if (hasPosition) {
+          const span = Math.max(max - min, asset.price * 0.04);
+          if (asset.avgPrice > min - span * 0.6 && asset.avgPrice < max + span * 0.6) {
+            min = Math.min(min, asset.avgPrice);
+            max = Math.max(max, asset.avgPrice);
+          }
+        }
+
+        const padY = Math.max((max - min) * 0.14, asset.price * 0.01);
+        const yMin = min - padY;
+        const yMax = max + padY;
+        const yRange = Math.max(yMax - yMin, 0.01);
+
+        const padLeft = 6;
+        const padRight = 50;
+        const padTop = 10;
+        const padBottom = 10;
+        const plotW = w - padLeft - padRight;
+        const plotH = h - padTop - padBottom;
+
+        const getX = idx => padLeft + (idx / (data.length - 1)) * plotW;
+        const getY = val => padTop + (1 - (val - yMin) / yRange) * plotH;
+
+        // Subtle horizontal gridlines + right-side price labels
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.1)";
+        ctx.lineWidth = 1;
+        ctx.font = "600 10px ui-monospace, SFMono-Regular, Menlo, monospace";
+        ctx.fillStyle = "rgba(148, 163, 184, 0.62)";
+        ctx.textAlign = "right";
+        ctx.textBaseline = "middle";
+
+        for (let i = 0; i <= 2; i++) {
+          const frac = i / 2;
+          const y = padTop + frac * plotH;
+          const labelVal = yMax - frac * yRange;
+          ctx.beginPath();
+          ctx.moveTo(padLeft, y);
+          ctx.lineTo(w - padRight + 4, y);
+          ctx.stroke();
+          ctx.fillText(labelVal >= 1000 ? labelVal.toFixed(0) : labelVal.toFixed(1), w - 4, y);
+        }
+
+        // Dashed Average Buy Price Line (when holding position)
+        if (hasPosition && asset.avgPrice >= yMin && asset.avgPrice <= yMax) {
+          const avgY = getY(asset.avgPrice);
+          ctx.save();
+          ctx.setLineDash([4, 4]);
+          ctx.strokeStyle = "rgba(245, 158, 11, 0.85)";
+          ctx.lineWidth = 1.25;
+          ctx.beginPath();
+          ctx.moveTo(padLeft, avgY);
+          ctx.lineTo(w - padRight + 4, avgY);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Green when up over chart window, Red when down
+        const isUp = data[data.length - 1] >= data[0];
+        const lineColor = isUp ? "#00e676" : "#ff3b5c";
+
+        // Area gradient under the line
+        const grad = ctx.createLinearGradient(0, padTop, 0, h - padBottom);
+        if (isUp) {
+          grad.addColorStop(0, "rgba(0, 230, 118, 0.28)");
+          grad.addColorStop(1, "rgba(0, 230, 118, 0.0)");
+        } else {
+          grad.addColorStop(0, "rgba(255, 59, 92, 0.28)");
+          grad.addColorStop(1, "rgba(255, 59, 92, 0.0)");
+        }
+
+        ctx.beginPath();
+        ctx.moveTo(getX(0), getY(data[0]));
+        for (let i = 1; i < data.length; i++) {
+          ctx.lineTo(getX(i), getY(data[i]));
+        }
+        ctx.lineTo(getX(data.length - 1), h - padBottom);
+        ctx.lineTo(getX(0), h - padBottom);
+        ctx.closePath();
+        ctx.fillStyle = grad;
+        ctx.fill();
+
+        // Crisp price line
+        ctx.beginPath();
+        ctx.moveTo(getX(0), getY(data[0]));
+        for (let i = 1; i < data.length; i++) {
+          ctx.lineTo(getX(i), getY(data[i]));
+        }
+        ctx.strokeStyle = lineColor;
+        ctx.lineWidth = 2.1;
+        ctx.lineJoin = "round";
+        ctx.lineCap = "round";
+        ctx.stroke();
+
+        // Glowing live endpoint dot
+        const lastX = getX(data.length - 1);
+        const lastY = getY(data[data.length - 1]);
+        ctx.beginPath();
+        ctx.arc(lastX, lastY, 6, 0, Math.PI * 2);
+        ctx.fillStyle = isUp ? "rgba(0, 230, 118, 0.25)" : "rgba(255, 59, 92, 0.25)";
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(lastX, lastY, 3.1, 0, Math.PI * 2);
+        ctx.fillStyle = lineColor;
+        ctx.fill();
+      }
+
+      /* ==========================================================
+         10. UI UPDATE LOOP
+         ========================================================== */
+      function updateAssetCardUI(asset) {
+        const ref = domRefs[asset.id];
+        if (!ref) return;
+
+        const tickDeltaPct = asset.prevPrice > 0
+          ? ((asset.price - asset.prevPrice) / asset.prevPrice) * 100
+          : 0;
+        const chartDeltaPct = asset.history.length > 1
+          ? ((asset.price - asset.history[0]) / asset.history[0]) * 100
+          : 0;
+
+        // Price & trend color
+        ref.price.textContent = fmtPrice(asset.price);
+        ref.price.className = `live-price mono ${tickDeltaPct > 0.001 ? "up" : tickDeltaPct < -0.001 ? "down" : ""}`;
+
+        const arrow = chartDeltaPct >= 0 ? "▲" : "▼";
+        ref.chg.textContent = `${arrow} ${fmtPct(chartDeltaPct)}`;
+        ref.chg.className = `price-change mono ${chartDeltaPct >= 0 ? "up" : "down"}`;
+
+        // Active news glow on card
+        ref.card.classList.remove("news-up", "news-down");
+        ref.signal.className = "signal-tag";
+        if (asset.waveTicks > 0) {
+          if (asset.waveForce > 0) {
+            ref.card.classList.add("news-up");
+            ref.signal.textContent = "SURGING";
+            ref.signal.classList.add("up");
+          } else if (asset.waveForce < 0) {
+            ref.card.classList.add("news-down");
+            ref.signal.textContent = "DROPPING";
+            ref.signal.classList.add("down");
+          }
+        }
+
+        // Position & Live P&L
+        const posVal = asset.shares * asset.price;
+        const costBasis = asset.shares * asset.avgPrice;
+        const pnl = posVal - costBasis;
+        const pnlPct = costBasis > 0 ? (pnl / costBasis) * 100 : 0;
+
+        ref.shares.textContent = fmtShares(asset.shares);
+        ref.avg.textContent = asset.shares > 0 ? fmtPrice(asset.avgPrice) : "—";
+        ref.val.textContent = fmtMoney(posVal);
+
+        if (asset.shares > 0) {
+          const pnlSign = pnl >= 0 ? "+" : "";
+          ref.pnl.textContent = `${pnlSign}${fmtMoney(pnl)} (${fmtPct(pnlPct)})`;
+          ref.pnl.className = `pos-v ${pnl >= 0 ? "up" : "down"}`;
+        } else {
+          ref.pnl.textContent = "—";
+          ref.pnl.className = "pos-v flat";
+        }
+
+        // Buy button
+        const buyAmount = asset.selectedPct === 1 ? state.cash : state.cash * asset.selectedPct;
+        const canBuy = buyAmount >= 0.01;
+        ref.buyBtn.disabled = !canBuy;
+        ref.buySub.textContent = canBuy
+          ? `${asset.selectedPct === 1 ? "MAX" : Math.round(asset.selectedPct * 100) + "%"} • ${fmtMoney(buyAmount)}`
+          : "No Cash";
+
+        // Sell button (shows live P&L right on the button!)
+        const canSell = asset.shares > 0;
+        ref.sellBtn.disabled = !canSell;
+        if (canSell) {
+          const sellVal = asset.selectedPct === 1 ? posVal : posVal * asset.selectedPct;
+          const sellPnl = asset.selectedPct === 1 ? pnl : pnl * asset.selectedPct;
+          const sign = sellPnl >= 0 ? "+" : "";
+          ref.sellSub.textContent = `${fmtMoney(sellVal)} (${sign}${fmtMoney(sellPnl)} / ${fmtPct(pnlPct)})`;
+        } else {
+          ref.sellSub.textContent = "No Position";
+        }
+
+        drawChart(asset);
+      }
+
+      function updateMilestonesUI(netWorth) {
+        let nextGoal = null;
+        let prevThreshold = STARTING_CASH;
+
+        for (const m of MILESTONES) {
+          const badge = document.getElementById(`badge-${m.id}`);
+          if (netWorth >= m.amount && !state.unlockedMilestones.has(m.id)) {
+            state.unlockedMilestones.add(m.id);
+            SoundFX.milestone();
+            showToast(`${m.icon} Milestone Unlocked: ${m.title} (${m.label})!`, "milestone");
+          }
+          if (state.unlockedMilestones.has(m.id)) {
+            badge.classList.add("unlocked");
+            prevThreshold = m.amount;
+          } else {
+            badge.classList.remove("unlocked");
+            if (!nextGoal) nextGoal = m;
+          }
+        }
+
+        const labelEl = document.getElementById("next-goal-label");
+        const fillEl = document.getElementById("next-goal-fill");
+
+        if (!nextGoal) {
+          labelEl.textContent = "👑 All Milestones Unlocked!";
+          fillEl.style.width = "100%";
+        } else {
+          const progress = Math.max(
+            0,
+            Math.min(100, ((netWorth - prevThreshold) / (nextGoal.amount - prevThreshold)) * 100)
+          );
+          labelEl.textContent = `Next: ${nextGoal.icon} ${nextGoal.label} (${progress.toFixed(0)}%)`;
+          fillEl.style.width = `${progress}%`;
+        }
+      }
+
+      function updateAllUI() {
+        const { invested, netWorth } = getPortfolioMetrics();
+
+        // Update High Score
+        if (netWorth > state.highScore) {
+          state.highScore = netWorth;
+          saveHighScore(netWorth);
+        }
+
+        const totalReturnPct = ((netWorth - STARTING_CASH) / STARTING_CASH) * 100;
+        const retEl = document.getElementById("total-return");
+        retEl.textContent = fmtPct(totalReturnPct);
+        retEl.className = `stat-sub mono ${totalReturnPct > 0.01 ? "up" : totalReturnPct < -0.01 ? "down" : "flat"}`;
+
+        document.getElementById("net-worth").textContent = fmtMoney(netWorth);
+        document.getElementById("cash-val").textContent = fmtMoney(state.cash);
+        document.getElementById("invested-val").textContent = fmtMoney(invested);
+        document.getElementById("high-score").textContent = fmtMoney(state.highScore);
+
+        updateMilestonesUI(netWorth);
+
+        for (const asset of state.assets) {
+          updateAssetCardUI(asset);
+        }
+      }
+
+      /* ==========================================================
+         11. SPEED CONTROLS, RESET & LIFECYCLE
+         ========================================================== */
+      function setSpeed(speed) {
+        state.speed = speed;
+        if (loopTimer) {
+          clearInterval(loopTimer);
+          loopTimer = null;
+        }
+
+        document.querySelectorAll("[data-speed]").forEach(btn => {
+          const s = parseInt(btn.dataset.speed, 10);
+          btn.classList.toggle("active", s === speed);
+          btn.classList.toggle("paused", s === 0 && speed === 0);
+        });
+
+        if (speed === 1) {
+          loopTimer = setInterval(stepMarket, 1000);
+        } else if (speed === 2) {
+          loopTimer = setInterval(stepMarket, 500);
+        }
+      }
+
+      function resetGame() {
+        SoundFX.click();
+        state.cash = STARTING_CASH;
+        state.tickCount = 0;
+        state.nextNewsIn = 5;
+        state.unlockedMilestones.clear();
+        state.assets = createInitialAssets();
+
+        const banner = document.getElementById("news-banner");
+        banner.className = "news-banner";
+        document.getElementById("news-headline").textContent =
+          "Fresh $1,000 portfolio funded! Watch the charts and react fast to breaking news.";
+        const tag = document.getElementById("news-tag");
+        tag.textContent = "MARKET OPEN";
+        tag.className = "news-impact-tag neutral";
+
+        buildMarketGrid();
+        updateAllUI();
+        if (state.speed === 0) setSpeed(1);
+        showToast("Portfolio reset to $1,000.00 — Good luck!");
+      }
+
+      function init() {
+        state.assets = createInitialAssets();
+        buildMilestonesUI();
+        buildMarketGrid();
+        updateAllUI();
+
+        // Speed buttons
+        document.querySelectorAll("[data-speed]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            SoundFX.click();
+            setSpeed(parseInt(btn.dataset.speed, 10));
+          });
+        });
+
+        // Sound mute toggle
+        const soundBtn = document.getElementById("sound-btn");
+        soundBtn.addEventListener("click", () => {
+          const muted = SoundFX.toggleMute();
+          soundBtn.textContent = muted ? "🔇 Muted" : "🔊 Sound";
+        });
+
+        // Reset button
+        document.getElementById("reset-btn").addEventListener("click", () => {
+          const { netWorth } = getPortfolioMetrics();
+          if (netWorth > STARTING_CASH * 1.25) {
+            if (!confirm("Reset your current run back to $1,000? (Your High Score is saved.)")) return;
+          }
+          resetGame();
+        });
+
+        // Keep canvas charts razor-sharp on resize / orientation change
+        let resizeTimeout = null;
+        window.addEventListener("resize", () => {
+          clearTimeout(resizeTimeout);
+          resizeTimeout = setTimeout(() => {
+            state.assets.forEach(drawChart);
+          }, 80);
+        });
+
+        // Start simulation at 1x speed
+        setSpeed(1);
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
